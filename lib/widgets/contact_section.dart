@@ -120,12 +120,21 @@ class _ContactSectionState extends State<ContactSection> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth > 900;
+    final isTablet = screenWidth > 600 && screenWidth <= 900;
+    final isSmallMobile = screenWidth <= 360;
+
+    // Responsive values
+    final horizontalPadding = isDesktop ? 80.0 : (isTablet ? 40.0 : (isSmallMobile ? 16.0 : 24.0));
+    final verticalPadding = isSmallMobile ? 48.0 : 80.0;
+    final titleFontSize = isDesktop ? 48.0 : (isTablet ? 40.0 : (isSmallMobile ? 24.0 : 32.0));
+    final subtitleFontSize = isSmallMobile ? 14.0 : 18.0;
+    final labelFontSize = isSmallMobile ? 11.0 : 14.0;
 
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: isDesktop ? 80 : 24,
-        vertical: 80,
+        horizontal: horizontalPadding,
+        vertical: verticalPadding,
       ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -142,100 +151,119 @@ class _ContactSectionState extends State<ContactSection> {
           Text(
             'GET IN TOUCH',
             style: GoogleFonts.poppins(
-              fontSize: 14,
+              fontSize: labelFontSize,
               fontWeight: FontWeight.w600,
               color: const Color(0xFF8B5CF6),
               letterSpacing: 3,
             ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: isSmallMobile ? 12 : 16),
           Text(
             'Contact Us',
             style: GoogleFonts.poppins(
-              fontSize: isDesktop ? 48 : 32,
+              fontSize: titleFontSize,
               fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Have questions? We\'d love to hear from you.',
-            style: GoogleFonts.poppins(
-              fontSize: 18,
-              color: Colors.white.withValues(alpha: 0.6),
-            ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 60),
+          SizedBox(height: isSmallMobile ? 12 : 16),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: isSmallMobile ? 8 : 0),
+            child: Text(
+              'Have questions? We\'d love to hear from you.',
+              style: GoogleFonts.poppins(
+                fontSize: subtitleFontSize,
+                color: Colors.white.withValues(alpha: 0.6),
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          SizedBox(height: isSmallMobile ? 32 : 60),
           isDesktop
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: _buildContactInfo()),
-                    const SizedBox(width: 60),
-                    Expanded(child: _buildContactForm()),
+                    Expanded(child: _buildContactInfo(isSmallMobile, isTablet)),
+                    SizedBox(width: isTablet ? 40 : 60),
+                    Expanded(child: _buildContactForm(isSmallMobile, isTablet)),
                   ],
                 )
               : Column(
                   children: [
-                    _buildContactInfo(),
-                    const SizedBox(height: 40),
-                    _buildContactForm(),
+                    _buildContactInfo(isSmallMobile, isTablet),
+                    SizedBox(height: isSmallMobile ? 24 : 40),
+                    _buildContactForm(isSmallMobile, isTablet),
                   ],
                 ),
-          const SizedBox(height: 80),
-          _buildFooter(),
+          SizedBox(height: isSmallMobile ? 48 : 80),
+          _buildFooter(isSmallMobile),
         ],
       ),
     );
   }
 
-  Widget _buildContactInfo() {
+  Widget _buildContactInfo(bool isSmallMobile, bool isTablet) {
+    final headingFontSize = isSmallMobile ? 18.0 : 24.0;
+    final descFontSize = isSmallMobile ? 14.0 : 16.0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Contact Information',
           style: GoogleFonts.poppins(
-            fontSize: 24,
+            fontSize: headingFontSize,
             fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: isSmallMobile ? 12 : 16),
         Text(
-          'Reach out to us and we\'ll get back to you within 24 hours.',
+          'Reach out to us and we\'ll get back to you.',
           style: GoogleFonts.poppins(
-            fontSize: 16,
+            fontSize: descFontSize,
             color: Colors.white.withValues(alpha: 0.6),
             height: 1.6,
           ),
         ),
-        const SizedBox(height: 40),
+        SizedBox(height: isSmallMobile ? 24 : 40),
         _buildContactItem(
           icon: Icons.email_outlined,
           title: 'Email',
           value: 'contact@codingclasses.com',
           onTap: _launchEmail,
+          isSmallMobile: isSmallMobile,
         ),
-        const SizedBox(height: 24),
-        _buildPhoneWithWhatsApp(),
-        const SizedBox(height: 24),
+        SizedBox(height: isSmallMobile ? 16 : 24),
+        _buildPhoneWithWhatsApp(isSmallMobile),
+        SizedBox(height: isSmallMobile ? 16 : 24),
         _buildContactItem(
           icon: Icons.computer_outlined,
           title: 'Mode',
           value: 'Online',
           onTap: null,
+          isSmallMobile: isSmallMobile,
         ),
       ],
     );
   }
 
-  Widget _buildPhoneWithWhatsApp() {
+  Widget _buildPhoneWithWhatsApp(bool isSmallMobile) {
+    final iconContainerSize = isSmallMobile ? 44.0 : 52.0;
+    final iconSize = isSmallMobile ? 20.0 : 24.0;
+    final titleFontSize = isSmallMobile ? 12.0 : 14.0;
+    final valueFontSize = isSmallMobile ? 14.0 : 16.0;
+    final whatsappIconSize = isSmallMobile ? 20.0 : 24.0;
+    final whatsappPadding = isSmallMobile ? 10.0 : 12.0;
+
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(14),
+          width: iconContainerSize,
+          height: iconContainerSize,
+          padding: EdgeInsets.all(isSmallMobile ? 10 : 14),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
@@ -245,35 +273,58 @@ class _ContactSectionState extends State<ContactSection> {
             ),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.phone_outlined,
-            color: Color(0xFF8B5CF6),
-            size: 24,
+            color: const Color(0xFF8B5CF6),
+            size: iconSize,
           ),
         ),
-        const SizedBox(width: 16),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Phone',
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: Colors.white.withValues(alpha: 0.6),
+        SizedBox(width: isSmallMobile ? 12 : 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Phone',
+                style: GoogleFonts.poppins(
+                  fontSize: titleFontSize,
+                  color: Colors.white.withValues(alpha: 0.6),
+                ),
               ),
-            ),
-            Text(
-              '+91 8793752673',
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
+              Text(
+                '+91 8793752673',
+                style: GoogleFonts.poppins(
+                  fontSize: valueFontSize,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(width: 16),
-        _buildWhatsAppButton(),
+        SizedBox(width: isSmallMobile ? 8 : 16),
+        InkWell(
+          onTap: () async {
+            final Uri whatsappUri = Uri.parse('https://wa.me/918793752673');
+            if (await canLaunchUrl(whatsappUri)) {
+              await launchUrl(whatsappUri, mode: LaunchMode.externalApplication);
+            }
+          },
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: EdgeInsets.all(whatsappPadding),
+            decoration: BoxDecoration(
+              color: const Color(0xFF25D366),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: FaIcon(
+              FontAwesomeIcons.whatsapp,
+              color: Colors.white,
+              size: whatsappIconSize,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -283,14 +334,22 @@ class _ContactSectionState extends State<ContactSection> {
     required String title,
     required String value,
     VoidCallback? onTap,
+    required bool isSmallMobile,
   }) {
+    final iconContainerSize = isSmallMobile ? 44.0 : 52.0;
+    final iconSize = isSmallMobile ? 20.0 : 24.0;
+    final titleFontSize = isSmallMobile ? 12.0 : 14.0;
+    final valueFontSize = isSmallMobile ? 14.0 : 16.0;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(14),
+            width: iconContainerSize,
+            height: iconContainerSize,
+            padding: EdgeInsets.all(isSmallMobile ? 10 : 14),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -303,65 +362,47 @@ class _ContactSectionState extends State<ContactSection> {
             child: Icon(
               icon,
               color: const Color(0xFF8B5CF6),
-              size: 24,
+              size: iconSize,
             ),
           ),
-          const SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: Colors.white.withValues(alpha: 0.6),
+          SizedBox(width: isSmallMobile ? 12 : 16),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.poppins(
+                    fontSize: titleFontSize,
+                    color: Colors.white.withValues(alpha: 0.6),
+                  ),
                 ),
-              ),
-              Text(
-                value,
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
+                Text(
+                  value,
+                  style: GoogleFonts.poppins(
+                    fontSize: valueFontSize,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildWhatsAppButton() {
-    return InkWell(
-      onTap: () async {
-        final Uri whatsappUri = Uri.parse('https://wa.me/918793752673');
-        if (await canLaunchUrl(whatsappUri)) {
-          await launchUrl(whatsappUri, mode: LaunchMode.externalApplication);
-        }
-      },
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFF25D366),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const FaIcon(
-          FontAwesomeIcons.whatsapp,
-          color: Colors.white,
-          size: 24,
-        ),
-      ),
-    );
-  }
+  Widget _buildContactForm(bool isSmallMobile, bool isTablet) {
+    final formPadding = isSmallMobile ? 16.0 : 32.0;
+    final headingFontSize = isSmallMobile ? 18.0 : 24.0;
 
-  Widget _buildContactForm() {
     return Container(
-      padding: const EdgeInsets.all(32),
+      padding: EdgeInsets.all(formPadding),
       decoration: BoxDecoration(
         color: const Color(0xFF1A1A1A),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(isSmallMobile ? 16 : 20),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.1),
         ),
@@ -374,17 +415,18 @@ class _ContactSectionState extends State<ContactSection> {
             Text(
               'Send us a message',
               style: GoogleFonts.poppins(
-                fontSize: 24,
+                fontSize: headingFontSize,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: isSmallMobile ? 16 : 24),
             _buildTextField(
               controller: _nameController,
               label: 'Your Name',
               hint: '',
               icon: Icons.person_outline,
+              isSmallMobile: isSmallMobile,
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please enter your name';
@@ -392,12 +434,13 @@ class _ContactSectionState extends State<ContactSection> {
                 return null;
               },
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: isSmallMobile ? 12 : 20),
             _buildTextField(
               controller: _emailController,
               label: 'Email Address',
               hint: '',
               icon: Icons.email_outlined,
+              isSmallMobile: isSmallMobile,
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please enter your email';
@@ -408,13 +451,14 @@ class _ContactSectionState extends State<ContactSection> {
                 return null;
               },
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: isSmallMobile ? 12 : 20),
             _buildTextField(
               controller: _messageController,
               label: 'Message',
               hint: '',
               icon: Icons.message_outlined,
-              maxLines: 4,
+              maxLines: isSmallMobile ? 3 : 4,
+              isSmallMobile: isSmallMobile,
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please enter your message';
@@ -422,7 +466,7 @@ class _ContactSectionState extends State<ContactSection> {
                 return null;
               },
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: isSmallMobile ? 16 : 24),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -430,17 +474,17 @@ class _ContactSectionState extends State<ContactSection> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF6366F1),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  padding: EdgeInsets.symmetric(vertical: isSmallMobile ? 14 : 18),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                   disabledBackgroundColor: const Color(0xFF6366F1).withValues(alpha: 0.5),
                 ),
                 child: _isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
+                    ? SizedBox(
+                        height: isSmallMobile ? 16 : 20,
+                        width: isSmallMobile ? 16 : 20,
+                        child: const CircularProgressIndicator(
                           color: Colors.white,
                           strokeWidth: 2,
                         ),
@@ -448,18 +492,18 @@ class _ContactSectionState extends State<ContactSection> {
                     : Text(
                         'Send Message',
                         style: GoogleFonts.poppins(
-                          fontSize: 16,
+                          fontSize: isSmallMobile ? 14 : 16,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
               ),
             ),
             if (_responseMessage != null) ...[
-              const SizedBox(height: 16),
+              SizedBox(height: isSmallMobile ? 12 : 16),
               Text(
                 _responseMessage!,
                 style: GoogleFonts.poppins(
-                  fontSize: 14,
+                  fontSize: isSmallMobile ? 12 : 14,
                   color: _isSuccess ? Colors.green : Colors.red,
                 ),
                 textAlign: TextAlign.center,
@@ -477,27 +521,31 @@ class _ContactSectionState extends State<ContactSection> {
     required String hint,
     required IconData icon,
     int maxLines = 1,
+    required bool isSmallMobile,
     String? Function(String?)? validator,
   }) {
+    final labelFontSize = isSmallMobile ? 12.0 : 14.0;
+    final inputFontSize = isSmallMobile ? 14.0 : 16.0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
           style: GoogleFonts.poppins(
-            fontSize: 14,
+            fontSize: labelFontSize,
             fontWeight: FontWeight.w500,
             color: Colors.white.withValues(alpha: 0.8),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: isSmallMobile ? 6 : 8),
         TextFormField(
           controller: controller,
           maxLines: maxLines,
           validator: validator,
           style: GoogleFonts.poppins(
             color: Colors.white,
-            fontSize: 16,
+            fontSize: inputFontSize,
           ),
           decoration: InputDecoration(
             hintText: hint,
@@ -508,6 +556,7 @@ class _ContactSectionState extends State<ContactSection> {
                 ? Icon(
                     icon,
                     color: Colors.white.withValues(alpha: 0.5),
+                    size: isSmallMobile ? 20 : 24,
                   )
                 : null,
             filled: true,
@@ -536,24 +585,24 @@ class _ContactSectionState extends State<ContactSection> {
                 color: Colors.red,
               ),
             ),
-            contentPadding: const EdgeInsets.all(16),
+            contentPadding: EdgeInsets.all(isSmallMobile ? 12 : 16),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(bool isSmallMobile) {
     return Column(
       children: [
         Divider(
           color: Colors.white.withValues(alpha: 0.1),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: isSmallMobile ? 16 : 24),
         Text(
           'Knowledge For All',
           style: GoogleFonts.poppins(
-            fontSize: 16,
+            fontSize: isSmallMobile ? 14 : 16,
             fontWeight: FontWeight.w600,
             color: const Color(0xFF8B5CF6),
           ),

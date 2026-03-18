@@ -7,18 +7,19 @@ class TopicsConstants {
     'C++ Basics',
     'Object-Oriented Programming',
     'Data Structures & Algorithms',
+    'Trees & Graphs',
+    'Competitive Programming',
     'Python Programming',
-    'Web Development',
-    'Mobile App Development',
-    'Version Control (Git)',
+    'Dynamic Programming',
   ];
 
   /// Maths subtopics - displayed as a list
   static const List<String> mathsTopics = [
-    'Algebra',
+    'Maths Foundations',
+    'Linear Algebra',
     'Calculus',
     'Statistics',
-    'Linear Algebra',
+    'Algebra',
     'Discrete Mathematics',
     'Number Theory',
     'Probability',
@@ -26,13 +27,11 @@ class TopicsConstants {
 
   /// Data Analysis subtopics - displayed as a list
   static const List<String> dataAnalysisTopics = [
-    'Excel & Spreadsheets',
-    'SQL & Databases',
-    'Data Visualization',
     'Python for Data Science',
+    'Machine Learning',
+    'Data Visualization',
     'Business Intelligence',
     'Statistical Analysis',
-    'Machine Learning Basics',
   ];
 
   /// Tab labels for the topic categories

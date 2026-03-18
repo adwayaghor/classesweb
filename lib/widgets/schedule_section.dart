@@ -9,12 +9,21 @@ class ScheduleSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final isDesktop = screenWidth > 900;
+    final isTablet = screenWidth > 600 && screenWidth <= 900;
+    final isSmallMobile = screenWidth <= 360;
+
+    // Responsive values
+    final horizontalPadding = isDesktop ? 80.0 : (isTablet ? 40.0 : (isSmallMobile ? 16.0 : 24.0));
+    final verticalPadding = isSmallMobile ? 48.0 : 80.0;
+    final titleFontSize = isDesktop ? 48.0 : (isTablet ? 40.0 : (isSmallMobile ? 24.0 : 32.0));
+    final subtitleFontSize = isSmallMobile ? 14.0 : 18.0;
+    final labelFontSize = isSmallMobile ? 11.0 : 14.0;
 
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: isDesktop ? 80 : 24,
-        vertical: 80,
+        horizontal: horizontalPadding,
+        vertical: verticalPadding,
       ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -31,50 +40,57 @@ class ScheduleSection extends StatelessWidget {
           Text(
             'UPCOMING CLASSES',
             style: GoogleFonts.poppins(
-              fontSize: 14,
+              fontSize: labelFontSize,
               fontWeight: FontWeight.w600,
               color: const Color(0xFF8B5CF6),
               letterSpacing: 3,
             ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: isSmallMobile ? 12 : 16),
           Text(
             'Class Schedule',
             style: GoogleFonts.poppins(
-              fontSize: isDesktop ? 48 : 32,
+              fontSize: titleFontSize,
               fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: isSmallMobile ? 12 : 16),
           Text(
             'Join us for our upcoming sessions',
             style: GoogleFonts.poppins(
-              fontSize: 18,
+              fontSize: subtitleFontSize,
               color: Colors.white.withValues(alpha: 0.6),
             ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 60),
-          _buildScheduleTable(isDesktop),
+          SizedBox(height: isSmallMobile ? 32 : 60),
+          _buildScheduleTable(context, isDesktop, isTablet, isSmallMobile, screenWidth),
         ],
       ),
     );
   }
 
-  Widget _buildScheduleTable(bool isDesktop) {
+  Widget _buildScheduleTable(BuildContext context, bool isDesktop, bool isTablet, bool isSmallMobile, double screenWidth) {
+    final tablePadding = isDesktop ? 32.0 : (isSmallMobile ? 8.0 : 16.0);
+    final headerFontSize = isDesktop ? 16.0 : (isSmallMobile ? 11.0 : 14.0);
+    final maxTableHeight = isSmallMobile ? 300.0 : 400.0;
+
     return Container(
-      constraints: const BoxConstraints(maxWidth: 900),
+      constraints: BoxConstraints(maxWidth: isDesktop ? 900 : double.infinity),
       decoration: BoxDecoration(
         color: const Color(0xFF1A1A1A),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(isSmallMobile ? 12 : 16),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.1),
         ),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(isSmallMobile ? 12 : 16),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 400),
+          constraints: BoxConstraints(maxHeight: maxTableHeight),
           child: SingleChildScrollView(
             child: Column(
               children: [
@@ -86,8 +102,8 @@ class ScheduleSection extends StatelessWidget {
                     ),
                   ),
                   padding: EdgeInsets.symmetric(
-                    horizontal: isDesktop ? 32 : 16,
-                    vertical: 16,
+                    horizontal: tablePadding,
+                    vertical: isSmallMobile ? 12 : 16,
                   ),
                   child: Row(
                     children: [
@@ -96,7 +112,7 @@ class ScheduleSection extends StatelessWidget {
                         child: Text(
                           'Date',
                           style: GoogleFonts.poppins(
-                            fontSize: isDesktop ? 16 : 14,
+                            fontSize: headerFontSize,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
@@ -107,7 +123,7 @@ class ScheduleSection extends StatelessWidget {
                         child: Text(
                           'Time',
                           style: GoogleFonts.poppins(
-                            fontSize: isDesktop ? 16 : 14,
+                            fontSize: headerFontSize,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
@@ -118,7 +134,7 @@ class ScheduleSection extends StatelessWidget {
                         child: Text(
                           'Topic',
                           style: GoogleFonts.poppins(
-                            fontSize: isDesktop ? 16 : 14,
+                            fontSize: headerFontSize,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
@@ -138,6 +154,8 @@ class ScheduleSection extends StatelessWidget {
                     topic: schedule['topic']!,
                     isFirst: isFirst,
                     isDesktop: isDesktop,
+                    isSmallMobile: isSmallMobile,
+                    tablePadding: tablePadding,
                   );
                 }),
               ],
@@ -154,7 +172,12 @@ class ScheduleSection extends StatelessWidget {
     required String topic,
     required bool isFirst,
     required bool isDesktop,
+    required bool isSmallMobile,
+    required double tablePadding,
   }) {
+    final fontSize = isDesktop ? 15.0 : (isSmallMobile ? 11.0 : 13.0);
+    final iconSize = isSmallMobile ? 12.0 : 16.0;
+
     return Container(
       decoration: BoxDecoration(
         color: isFirst
@@ -167,8 +190,8 @@ class ScheduleSection extends StatelessWidget {
         ),
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: isDesktop ? 32 : 16,
-        vertical: 20,
+        horizontal: tablePadding,
+        vertical: isSmallMobile ? 12 : 20,
       ),
       child: Row(
         children: [
@@ -181,19 +204,20 @@ class ScheduleSection extends StatelessWidget {
                   color: isFirst
                       ? const Color(0xFF8B5CF6)
                       : Colors.white.withValues(alpha: 0.5),
-                  size: 16,
+                  size: iconSize,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: isSmallMobile ? 4 : 8),
                 Flexible(
                   child: Text(
                     date,
                     style: GoogleFonts.poppins(
-                      fontSize: isDesktop ? 15 : 13,
+                      fontSize: fontSize,
                       fontWeight: isFirst ? FontWeight.w600 : FontWeight.w400,
                       color: isFirst
                           ? Colors.white
                           : Colors.white.withValues(alpha: 0.7),
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -208,17 +232,20 @@ class ScheduleSection extends StatelessWidget {
                   color: isFirst
                       ? const Color(0xFF8B5CF6)
                       : Colors.white.withValues(alpha: 0.5),
-                  size: 16,
+                  size: iconSize,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  time,
-                  style: GoogleFonts.poppins(
-                    fontSize: isDesktop ? 15 : 13,
-                    fontWeight: isFirst ? FontWeight.w600 : FontWeight.w400,
-                    color: isFirst
-                        ? Colors.white
-                        : Colors.white.withValues(alpha: 0.7),
+                SizedBox(width: isSmallMobile ? 4 : 8),
+                Flexible(
+                  child: Text(
+                    time,
+                    style: GoogleFonts.poppins(
+                      fontSize: fontSize,
+                      fontWeight: isFirst ? FontWeight.w600 : FontWeight.w400,
+                      color: isFirst
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.7),
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -230,9 +257,11 @@ class ScheduleSection extends StatelessWidget {
               children: [
                 if (isFirst)
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    margin: const EdgeInsets.only(right: 8),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isSmallMobile ? 4 : 8,
+                      vertical: isSmallMobile ? 2 : 4,
+                    ),
+                    margin: EdgeInsets.only(right: isSmallMobile ? 4 : 8),
                     decoration: BoxDecoration(
                       color: const Color(0xFF6366F1),
                       borderRadius: BorderRadius.circular(4),
@@ -240,7 +269,7 @@ class ScheduleSection extends StatelessWidget {
                     child: Text(
                       'NEXT',
                       style: GoogleFonts.poppins(
-                        fontSize: 10,
+                        fontSize: isSmallMobile ? 8 : 10,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
@@ -250,12 +279,13 @@ class ScheduleSection extends StatelessWidget {
                   child: Text(
                     topic,
                     style: GoogleFonts.poppins(
-                      fontSize: isDesktop ? 15 : 13,
+                      fontSize: fontSize,
                       fontWeight: isFirst ? FontWeight.w600 : FontWeight.w400,
                       color: isFirst
                           ? Colors.white
                           : Colors.white.withValues(alpha: 0.7),
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

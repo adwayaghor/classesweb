@@ -45,13 +45,29 @@ class _TopicsSectionState extends State<TopicsSection>
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
     final isDesktop = screenWidth > 900;
+    final isTablet = screenWidth > 600 && screenWidth <= 900;
+    final isSmallMobile = screenWidth <= 360;
+
+    // Responsive values
+    final horizontalPadding = isDesktop ? 80.0 : (isTablet ? 40.0 : (isSmallMobile ? 16.0 : 24.0));
+    final verticalPadding = isSmallMobile ? 48.0 : 80.0;
+    final titleFontSize = isDesktop ? 48.0 : (isTablet ? 40.0 : (isSmallMobile ? 24.0 : 32.0));
+    final subtitleFontSize = isSmallMobile ? 14.0 : 18.0;
+    final labelFontSize = isSmallMobile ? 11.0 : 14.0;
+    final tabFontSize = isSmallMobile ? 12.0 : (isTablet ? 15.0 : 16.0);
+    
+    // Calculate content height based on screen size
+    final contentHeight = isDesktop 
+        ? (screenHeight * 0.5).clamp(300.0, 400.0)
+        : (isTablet ? 450.0 : (isSmallMobile ? 380.0 : 450.0));
 
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: isDesktop ? 80 : 24,
-        vertical: 80,
+        horizontal: horizontalPadding,
+        vertical: verticalPadding,
       ),
       color: const Color(0xFF0A0A0A),
       child: Column(
@@ -59,73 +75,82 @@ class _TopicsSectionState extends State<TopicsSection>
           Text(
             'CURRICULUM',
             style: GoogleFonts.poppins(
-              fontSize: 14,
+              fontSize: labelFontSize,
               fontWeight: FontWeight.w600,
               color: const Color(0xFF8B5CF6),
               letterSpacing: 3,
             ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: isSmallMobile ? 12 : 16),
           Text(
             'Topics We Cover',
             style: GoogleFonts.poppins(
-              fontSize: isDesktop ? 48 : 32,
+              fontSize: titleFontSize,
               fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: isSmallMobile ? 12 : 16),
           Text(
             'Comprehensive learning paths tailored for success',
             style: GoogleFonts.poppins(
-              fontSize: 18,
+              fontSize: subtitleFontSize,
               color: Colors.white.withValues(alpha: 0.6),
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 50),
+          SizedBox(height: isSmallMobile ? 32 : 50),
           // Tab Bar
           Container(
+            constraints: BoxConstraints(maxWidth: isDesktop ? 500 : double.infinity),
             decoration: BoxDecoration(
               color: const Color(0xFF1A1A1A),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(isSmallMobile ? 12 : 16),
             ),
-            padding: const EdgeInsets.all(6),
+            padding: EdgeInsets.all(isSmallMobile ? 4 : 6),
             child: TabBar(
               controller: _tabController,
               indicator: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
                 ),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(isSmallMobile ? 8 : 12),
               ),
               indicatorSize: TabBarIndicatorSize.tab,
               dividerColor: Colors.transparent,
               labelColor: Colors.white,
               unselectedLabelColor: Colors.white.withValues(alpha: 0.6),
               labelStyle: GoogleFonts.poppins(
-                fontSize: 16,
+                fontSize: tabFontSize,
                 fontWeight: FontWeight.w600,
               ),
               unselectedLabelStyle: GoogleFonts.poppins(
-                fontSize: 16,
+                fontSize: tabFontSize,
                 fontWeight: FontWeight.w500,
               ),
+              labelPadding: EdgeInsets.symmetric(
+                horizontal: isSmallMobile ? 4 : 8,
+              ),
               tabs: TopicsConstants.tabLabels
-                  .map((label) => Tab(text: label))
+                  .map((label) => Tab(
+                        text: label,
+                        height: isSmallMobile ? 36 : 46,
+                      ))
                   .toList(),
             ),
           ),
-          const SizedBox(height: 50),
+          SizedBox(height: isSmallMobile ? 32 : 50),
           // Tab Content
           SizedBox(
-            height: isDesktop ? 400 : 500,
+            height: contentHeight,
             child: TabBarView(
               controller: _tabController,
               children: [
-                _buildTopicContent(0, isDesktop),
-                _buildTopicContent(1, isDesktop),
-                _buildTopicContent(2, isDesktop),
+                _buildTopicContent(0, isDesktop, isTablet, isSmallMobile, screenWidth),
+                _buildTopicContent(1, isDesktop, isTablet, isSmallMobile, screenWidth),
+                _buildTopicContent(2, isDesktop, isTablet, isSmallMobile, screenWidth),
               ],
             ),
           ),
@@ -134,7 +159,7 @@ class _TopicsSectionState extends State<TopicsSection>
     );
   }
 
-  Widget _buildTopicContent(int index, bool isDesktop) {
+  Widget _buildTopicContent(int index, bool isDesktop, bool isTablet, bool isSmallMobile, double screenWidth) {
     final topics = _getTopicsForIndex(index);
     final category = _getCategoryForIndex(index);
     final imageUrl = TopicsConstants.categoryImages[category] ?? '';
@@ -146,45 +171,52 @@ class _TopicsSectionState extends State<TopicsSection>
           // Left side - Topics list
           Expanded(
             flex: 1,
-            child: _buildTopicsList(topics, category),
+            child: _buildTopicsList(topics, category, isSmallMobile, isTablet),
           ),
-          const SizedBox(width: 32),
+          SizedBox(width: (screenWidth * 0.02).clamp(16.0, 32.0)),
           // Right side - Image
           Expanded(
             flex: 1,
-            child: _buildCategoryImage(imageUrl, category),
+            child: _buildCategoryImage(imageUrl, category, isSmallMobile),
           ),
         ],
       );
     } else {
       return Column(
         children: [
-          _buildCategoryImage(imageUrl, category, height: 200),
-          const SizedBox(height: 32),
-          Expanded(child: _buildTopicsList(topics, category)),
+          _buildCategoryImage(
+            imageUrl, 
+            category, 
+            isSmallMobile,
+            height: isSmallMobile ? 140 : (isTablet ? 220 : 180),
+          ),
+          SizedBox(height: isSmallMobile ? 16 : 32),
+          Expanded(child: _buildTopicsList(topics, category, isSmallMobile, isTablet)),
         ],
       );
     }
   }
 
-  Widget _buildTopicsList(List<String> topics, String category) {
+  Widget _buildTopicsList(List<String> topics, String category, bool isSmallMobile, bool isTablet) {
+    final categoryFontSize = isSmallMobile ? 20.0 : (isTablet ? 26.0 : 28.0);
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           category,
           style: GoogleFonts.poppins(
-            fontSize: 28,
+            fontSize: categoryFontSize,
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: isSmallMobile ? 12 : 24),
         Expanded(
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: topics.map((topic) => _buildTopicItem(topic)).toList(),
+              children: topics.map((topic) => _buildTopicItem(topic, isSmallMobile, isTablet)).toList(),
             ),
           ),
         ),
@@ -192,14 +224,18 @@ class _TopicsSectionState extends State<TopicsSection>
     );
   }
 
-  Widget _buildTopicItem(String topic) {
+  Widget _buildTopicItem(String topic, bool isSmallMobile, bool isTablet) {
+    final fontSize = isSmallMobile ? 14.0 : (isTablet ? 17.0 : 18.0);
+    final dotSize = isSmallMobile ? 6.0 : 8.0;
+    final verticalPadding = isSmallMobile ? 4.0 : 8.0;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.symmetric(vertical: verticalPadding),
       child: Row(
         children: [
           Container(
-            width: 8,
-            height: 8,
+            width: dotSize,
+            height: dotSize,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
@@ -207,13 +243,16 @@ class _TopicsSectionState extends State<TopicsSection>
               shape: BoxShape.circle,
             ),
           ),
-          const SizedBox(width: 16),
-          Text(
-            topic,
-            style: GoogleFonts.poppins(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              color: Colors.white.withValues(alpha: 0.85),
+          SizedBox(width: isSmallMobile ? 10 : 16),
+          Flexible(
+            child: Text(
+              topic,
+              style: GoogleFonts.poppins(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w500,
+                color: Colors.white.withValues(alpha: 0.85),
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -221,12 +260,15 @@ class _TopicsSectionState extends State<TopicsSection>
     );
   }
 
-  Widget _buildCategoryImage(String imageUrl, String category,
-      {double? height}) {
+  Widget _buildCategoryImage(String imageUrl, String category, bool isSmallMobile, {double? height}) {
+    final borderRadius = isSmallMobile ? 12.0 : 20.0;
+    final labelFontSize = isSmallMobile ? 18.0 : 24.0;
+    final labelPadding = isSmallMobile ? 16.0 : 24.0;
+
     return Container(
       height: height ?? double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.1),
         ),
@@ -239,7 +281,7 @@ class _TopicsSectionState extends State<TopicsSection>
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(borderRadius),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -255,14 +297,14 @@ class _TopicsSectionState extends State<TopicsSection>
                       children: [
                         Icon(
                           _getIconForCategory(category),
-                          size: 64,
+                          size: isSmallMobile ? 48 : 64,
                           color: const Color(0xFF8B5CF6),
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: isSmallMobile ? 8 : 16),
                         Text(
                           category,
                           style: GoogleFonts.poppins(
-                            fontSize: 24,
+                            fontSize: isSmallMobile ? 18 : 24,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
                           ),
@@ -299,12 +341,12 @@ class _TopicsSectionState extends State<TopicsSection>
             ),
             // Category label at bottom
             Positioned(
-              bottom: 24,
-              left: 24,
+              bottom: labelPadding,
+              left: labelPadding,
               child: Text(
                 category,
                 style: GoogleFonts.poppins(
-                  fontSize: 24,
+                  fontSize: labelFontSize,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),

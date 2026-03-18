@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../widgets/app_bar.dart';
 import '../widgets/hero_section.dart';
 import '../widgets/schedule_section.dart';
@@ -47,6 +49,13 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  Future<void> _launchWhatsApp() async {
+    final Uri whatsappUri = Uri.parse('https://wa.me/918793752673');
+    if (await canLaunchUrl(whatsappUri)) {
+      await launchUrl(whatsappUri, mode: LaunchMode.externalApplication);
+    }
+  }
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -55,6 +64,9 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth <= 900;
+
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A0A),
       body: Column(
@@ -77,6 +89,20 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
+      // WhatsApp floating button - only visible on mobile
+      floatingActionButton: isMobile
+          ? FloatingActionButton(
+              onPressed: _launchWhatsApp,
+              backgroundColor: const Color(0xFF25D366),
+              elevation: 8,
+              child: const FaIcon(
+                FontAwesomeIcons.whatsapp,
+                color: Colors.white,
+                size: 28,
+              ),
+            )
+          : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 }
